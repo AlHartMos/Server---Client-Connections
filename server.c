@@ -22,7 +22,7 @@ typedef struct {
 // Multi-user database containing records for 3 clients
 UserRecord user_db[NUM_USERS] = {
     {
-        .username = "iean",
+        .username = "bran",
         .password = "secret123",
         .questions = {
             "What is the name of your first pet?",
