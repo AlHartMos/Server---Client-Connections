@@ -5,18 +5,21 @@
 #include <arpa/inet.h>
 #include <sys/socket.h>
 
-#define SERVER_IP "127.0.0.1"
-// For a server on a different machine, 
-// Replace 127.0.0.1 with your server's actual local IP address
-#define SERVER_IP "192.168.1.15" 
+// The client defaults to localhost; pass a remote server IPv4 on the command line.
 #define PORT 8080
 #define BUFFER_SIZE 1024
 
-int main() {
+int main(int argc, char *argv[]) {
     int sock = 0;
     struct sockaddr_in serv_addr;
     char buffer[BUFFER_SIZE] = {0};
     char user_input[BUFFER_SIZE] = {0};
+    const char *server_ip = argc == 2 ? argv[1] : "127.0.0.1";
+
+    if (argc > 2) {
+        fprintf(stderr, "Usage: %s [server-ipv4]\n", argv[0]);
+        return EXIT_FAILURE;
+    }
 
     // Create socket
     if ((sock = socket(AF_INET, SOCK_STREAM, 0)) < 0) {
@@ -27,15 +30,18 @@ int main() {
     serv_addr.sin_family = AF_INET;
     serv_addr.sin_port = htons(PORT);
 
-    if (inet_pton(AF_INET, SERVER_IP, &serv_addr.sin_addr) <= 0) {
-        printf("\nInvalid address / Address not supported \n");
+    if (inet_pton(AF_INET, server_ip, &serv_addr.sin_addr) != 1) {
+        fprintf(stderr, "Invalid IPv4 address: %s\n", server_ip);
+        close(sock);
         return -1;
     }
 
     // Connect to server
     if (connect(sock, (struct sockaddr *)&serv_addr, sizeof(serv_addr)) < 0) {
-        printf("\nConnection Failed. Is the server running on 127.0.0.1:%d?\n", PORT);
-        return -1;
+        perror("Connection failed");
+        fprintf(stderr, "Could not connect to %s:%d\n", server_ip, PORT);
+        close(sock);
+        return EXIT_FAILURE;
     }
 
     printf("Connected to Verification Server.\n\n");

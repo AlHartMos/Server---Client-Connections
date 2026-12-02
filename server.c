@@ -206,7 +206,7 @@ int main() {
     }
 
     address.sin_family = AF_INET;
-    address.sin_addr.s_addr = inet_addr("127.0.0.1"); // Localhost for simulation
+    address.sin_addr.s_addr = htonl(INADDR_ANY);
     address.sin_port = htons(PORT);
 
     if (bind(server_fd, (struct sockaddr *)&address, sizeof(address)) < 0) {
@@ -220,7 +220,7 @@ int main() {
     }
 
     printf("====================================================\n");
-    printf(" Multi-threaded Verification Server (127.0.0.1:%d)\n", PORT);
+    printf(" Multi-threaded Verification Server listening on 0.0.0.0:%d\n", PORT);
     printf(" Supporting %d registered client accounts simultaneously.\n", NUM_USERS);
     printf(" Security questions will be served in randomized order.\n");
     printf("====================================================\n");
